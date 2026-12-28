@@ -8,7 +8,7 @@
 | 研究任务 | [比较](../aceagent/research/comparison.py)、[收敛](../aceagent/research/convergence.py)、[探索](../aceagent/research/exploration.py) | 批次、复审输入、验收与停止 |
 | 工具能力 | [能力声明](../aceagent/core/capabilities.py)、[注册表](../aceagent/core/registry.py)、[指标](../aceagent/core/metrics.py)、[数值实现](../tools/) | 兼容性、启停、输入输出、版本与计算 |
 | 新增插件 | [注册入口](../aceagent/extensions/__init__.py)、[模板](../examples/positive_banded.py) | 可信 Python 代码显式登记，保留旧协议导入 |
-| 交互与交付 | [界面](../aceagent/ui/)、[报告](../aceagent/report.py)、[存储](../aceagent/store.py) | 方案编辑、监督、回放、SQLite 记录和数组 |
+| 交互与交付 | [界面](../aceagent/ui/)、[报告](../aceagent/report.py)、[存储](../aceagent/store.py) | 方案编辑、监督、报告、SQLite 记录和数组 |
 
 ## 一批实验如何变成下一批
 
@@ -37,6 +37,6 @@
 | 单一模块 | `.\venv\Scripts\python.exe -m pytest -q tests/test_exploration.py`，按改动换成对应测试 |
 | 调度、协议或跨模块功能 | `.\venv\Scripts\python.exe -m pytest -q`，含随机界面题和历史回归 |
 | 模型决策质量 | 使用获准的合成任务和测试额度运行 [真实模型脚本](../scripts/live_explore.py)，核对决策与数值证据。涉及外部请求和费用 |
-| 发布桌面版 | 独立目录[打包](../scripts/build.ps1)，检查回放、[进程恢复](../scripts/worker_check.py)及[随机探索](../scripts/worker_explore.py)，保留原工作区 |
+| 发布桌面版 | 独立目录[打包](../scripts/build.ps1)，检查 smoke test、[进程恢复](../scripts/worker_check.py)及[随机探索](../scripts/worker_explore.py)，保留原工作区 |
 
 单元测试中的模型替身用于复现分支。模拟服务与旧档案不能证明当前在线模型的判断质量。
