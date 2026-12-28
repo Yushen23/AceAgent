@@ -1,0 +1,6 @@
+﻿id,batch,role,method,point,rtol,atol,parent,refs,status,verdict,seconds,rhs_calls,scipy_nfev,max_error,peak_t,outside,reference_gap,file
+T001,1,reference,DOP853,"{""k"": 0.18}",1e-10,1e-13,,,complete,reference,0.004977499978849664,749,749.0,,,,,T001.npz
+T002,1,reference,Radau,"{""k"": 0.18}",1e-10,1e-13,,T001,complete,reference,0.21805919986218214,14619,14614.0,,,,7.054204552335704e-11,T002.npz
+T003,1,candidate,RK45,"{""k"": 0.18}",0.001,1e-06,,"T001,T002",complete,miss,0.0012554999848362058,122,122.0,0.001514735564006872,4.71,982,,T003.npz
+T004,2,candidate,DOP853,"{""k"": 0.18}",1e-07,1e-10,,"T001,T002",complete,pass,0.005116200016345829,344,344.0,8.17482027087148e-08,0.98,0,,T004.npz
+T005,2,candidate,Radau,"{""k"": 0.18}",1e-07,1e-10,,"T001,T002",complete,pass,0.03880300011951476,2356,2351.0,6.278491954955534e-09,0.975,0,,T005.npz

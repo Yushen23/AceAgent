@@ -1,0 +1,47 @@
+{
+  "T001": {
+    "batch": 1,
+    "method": "DOP853",
+    "rtol": 1e-10,
+    "rhs": 749,
+    "nfev": 749,
+    "verdict": "reference",
+    "exact_error": 6.973372209111798e-11
+  },
+  "T002": {
+    "batch": 1,
+    "method": "Radau",
+    "rtol": 1e-10,
+    "rhs": 14619,
+    "nfev": 14614,
+    "verdict": "reference",
+    "exact_error": 4.7554518873589384e-12
+  },
+  "T003": {
+    "batch": 1,
+    "method": "RK45",
+    "rtol": 0.001,
+    "rhs": 122,
+    "nfev": 122,
+    "verdict": "miss",
+    "exact_error": 0.0015147355216654777
+  },
+  "T004": {
+    "batch": 2,
+    "method": "DOP853",
+    "rtol": 1e-07,
+    "rhs": 344,
+    "nfev": 344,
+    "verdict": "pass",
+    "exact_error": 8.174625328779905e-08
+  },
+  "T005": {
+    "batch": 2,
+    "method": "Radau",
+    "rtol": 1e-07,
+    "rhs": 2356,
+    "nfev": 2351,
+    "verdict": "pass",
+    "exact_error": 6.263982314487623e-09
+  }
+}

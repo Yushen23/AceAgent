@@ -1,0 +1,47 @@
+{
+  "T003": {
+    "method": "RK45",
+    "rtol": 0.001,
+    "grid": 10001,
+    "rhs": 122,
+    "nfev": 122,
+    "exact_error": 0.001515907530937774,
+    "outside": 9820
+  },
+  "T004": {
+    "method": "DOP853",
+    "rtol": 1e-07,
+    "grid": 10001,
+    "rhs": 347,
+    "nfev": 347,
+    "exact_error": 8.177451459146061e-08,
+    "outside": 0
+  },
+  "T005": {
+    "method": "Radau",
+    "rtol": 1e-07,
+    "grid": 10001,
+    "rhs": 2356,
+    "nfev": 2351,
+    "exact_error": 6.513662228927844e-09,
+    "outside": 0
+  },
+  "extra-LSODA": {
+    "method": "LSODA",
+    "rtol": 1e-06,
+    "grid": 10001,
+    "rhs": 399,
+    "nfev": 399,
+    "exact_error": 5.787150522626454e-06,
+    "outside": 0
+  },
+  "extra-DOP853": {
+    "method": "DOP853",
+    "rtol": 1e-06,
+    "grid": 10001,
+    "rhs": 272,
+    "nfev": 272,
+    "exact_error": 8.455490567899767e-07,
+    "outside": 0
+  }
+}

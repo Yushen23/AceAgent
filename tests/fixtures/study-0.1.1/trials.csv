@@ -1,0 +1,8 @@
+﻿id,batch,role,method,point,rtol,atol,parent,refs,status,verdict,seconds,rhs_calls,max_error,peak_t,outside,reference_gap,file
+T001,1,reference,Radau,"{""k"": 161.0}",1e-10,1e-13,,,complete,reference,0.13820419998955913,9311,,,,,T001.npz
+T002,1,reference,BDF,"{""k"": 161.0}",1e-10,1e-13,,T001,complete,reference,0.0605096999934176,2093,,,,1.9258817083383698e-10,T002.npz
+T003,1,candidate,RK45,"{""k"": 161.0}",0.001,1e-06,,"T001,T002",complete,miss,0.0228478999924846,3692,0.0005732576762283541,3.432,924,,T003.npz
+T004,2,candidate,BDF,"{""k"": 161.0}",1e-07,1e-10,,"T001,T002",complete,pass,0.029257599991979077,775,5.900131082277081e-08,0.176,0,,T004.npz
+T005,2,candidate,LSODA,"{""k"": 161.0}",1e-07,1e-10,,"T001,T002",complete,pass,0.007579099998110905,1444,3.029824570747164e-08,10.229999999999999,0,,T005.npz
+T006,3,candidate,BDF,"{""k"": 161.0}",1e-06,1e-09,T004,"T001,T002",complete,pass,0.018946399999549612,517,5.095531607374726e-07,0.022,0,,T006.npz
+T007,3,candidate,Radau,"{""k"": 161.0}",1e-06,1e-09,,"T001,T002",complete,pass,0.01247739999962505,794,3.3805233972838366e-06,0.429,0,,T007.npz
