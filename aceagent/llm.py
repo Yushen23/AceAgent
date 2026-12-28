@@ -42,6 +42,7 @@ class Model:
     thinking: str = "default"
     json_mode: bool = False
     usage: list = field(default_factory=list, compare=False, repr=False)
+    supports_task_recognition: bool = field(default=True, compare=False)
 
     def config(self):
         return dict(thinking=self.thinking, json_mode=self.json_mode)

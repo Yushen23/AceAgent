@@ -45,6 +45,7 @@ class Window(QMainWindow):
         self.plan_refs = None
         self.run_sources = {}
         self.planning = 0
+        self.recognized_axes = None
         self.snapshot = None
         self.request_timeout = 100
         self.request_timer = QTimer(self)
@@ -142,13 +143,14 @@ class Window(QMainWindow):
     def changed_task(self):
         self.history_source.setCurrentIndex(0)
         self.planning = 0
+        self.recognized_axes = None
         self.discuss.clear()
         self.invalidate()
 
     def task(self):
         return ResearchTask(
-            model_kind="auto",
-            study="auto",
+            model_kind=self.recognized_axes[0] if self.recognized_axes else "auto",
+            study=self.recognized_axes[1] if self.recognized_axes else "auto",
             equations=self.eq.toPlainText().strip(),
             conditions=self.cond.toPlainText().strip(),
             objective=self.goal.toPlainText().strip(),
@@ -221,7 +223,10 @@ class Window(QMainWindow):
         try:
             self.model.check()
             t, b = self.task(), self.budget()
-            if self.planning + 1 >= b.calls:
+            reserve = 2 if getattr(self.model, "supports_task_recognition", False) and (
+                t.model_kind == "auto" or t.study == "auto"
+            ) else 1
+            if self.planning + reserve >= b.calls:
                 raise ValueError("请提高模型调用预算，至少为复审留出一次额度")
             extra = self.discuss.toPlainText()[:1200]
             if self.draft and getattr(self.draft, "domain", "") == "exploration":
@@ -240,12 +245,19 @@ class Window(QMainWindow):
                     + str({k: e.text() for k, e in self.checks.items()})[:1200]
                     + self.batch.toPlainText()[:2000]
                 )
-            self.planning += 1
+            self.planning += reserve
             selected = self.history_source.currentData()
             refs = References(self.store, (selected,) if selected else ())
 
             def success(p):
+                axes = (t.model_kind, t.study)
+                if axes[0] == "auto" or axes[1] == "auto":
+                    from aceagent.core.capabilities import axes as plan_axes
+
+                    axes = plan_axes(p)
+                self.recognized_axes = axes
                 self.plan_refs = refs
+                self.update_tools()
                 self.rethink.setEnabled(True)
                 plan.show_plan(self, p)
                 if selected:

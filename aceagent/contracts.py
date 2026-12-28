@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator, model_validator
 
 
 class Data(BaseModel):
@@ -15,6 +15,20 @@ class ResearchTask(Data):
     equations: str = Field(min_length=1, max_length=3000)
     conditions: str = Field(max_length=2000)
     objective: str = Field(min_length=1, max_length=2500)
+    # 仅供本次进程中的规划计费，不能写入实验格式。
+    _planning_calls: int = PrivateAttr(default=0)
+
+
+class TaskRecognition(Data):
+    """LLM 对研究任务的结构化识别结果。"""
+
+    status: Literal["supported", "ambiguous", "unsupported"]
+    model_kind: Literal["ivp", "bvp_1d", "inventory", "unknown"]
+    study: Literal["comparison", "convergence", "exploration", "unknown"]
+    confidence: float = Field(ge=0, le=1)
+    missing_information: list[str] = Field(default_factory=list, max_length=8)
+    requested_capabilities: list[str] = Field(default_factory=list, max_length=8)
+    rationale: str = Field(default="", max_length=800)
 
 
 class Budget(Data):

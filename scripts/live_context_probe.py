@@ -24,6 +24,7 @@ class RecordingModel:
         self.endpoint = model.endpoint
         self.name = model.name
         self.usage = model.usage
+        self.supports_task_recognition = model.supports_task_recognition
         self.contexts = []
 
     def check(self):
@@ -96,14 +97,16 @@ def seed_history(store, task, plan):
 
 
 def task_for(kind):
-    return next(
+    task = next(
         task
         for task in EXAMPLES.values()
         if task.study == "exploration" and task.model_kind == kind
     )
+    # 预演覆盖桌面自动识别路径，正式任务仍由用户输入决定。
+    return task.model_copy(update={"model_kind": "auto", "study": "auto"})
 
 
-def probe(key: str, calls: int = 3, kind: str = "inventory") -> dict:
+def probe(key: str, calls: int = 5, kind: str = "inventory") -> dict:
     task = task_for(kind)
     budget = Budget(calls=calls, trials=5 if kind == "inventory" else 15, seconds=300)
     model = RecordingModel(Model(key=key, thinking="high", json_mode=True))
@@ -112,7 +115,15 @@ def probe(key: str, calls: int = 3, kind: str = "inventory") -> dict:
         plan = propose(model, task, budget)
         ids = seed_history(store, task, plan)
         refs = References(store, ids)
-        key_id = create(store, model, task, plan, budget, references=refs)
+        key_id = create(
+            store,
+            model,
+            task,
+            plan,
+            budget,
+            calls=getattr(task, "_planning_calls", 1),
+            references=refs,
+        )
         state = run(store, key_id, model)
         full_bytes, compact_bytes, tokens = profile_summary(store, key_id)
     return {
@@ -178,7 +189,7 @@ if __name__ == "__main__":
         kind = sys.argv[3] if len(sys.argv) > 3 else "inventory"
         result = review_probe(secret, calls, kind)
     else:
-        calls = int(sys.argv[1]) if len(sys.argv) > 1 else 3
+        calls = int(sys.argv[1]) if len(sys.argv) > 1 else 5
         kind = sys.argv[2] if len(sys.argv) > 2 else "inventory"
         result = probe(secret, calls, kind)
     print(result)

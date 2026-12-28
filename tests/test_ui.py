@@ -18,9 +18,10 @@ def test_interface(qapp, qtbot, tmp_path, monkeypatch):
     w.eq.setPlainText("du/dt=v; v'=-k*u")
     w.cond.setPlainText("u(0)=1,v(0)=0,k=[1,4]")
     w.goal.setPlainText("试验")
-    assert "已识别" in w.detected.text()
+    assert "等待模型识别" in w.detected.text()
     w.analyze.click()
     qtbot.waitUntil(lambda: w.job is None, timeout=5000)
+    assert "已识别" in w.detected.text()
     assert w.approve.isEnabled() and w.pages.currentIndex() == 1
     w.fields["target"].setText("0")
     w.validate()

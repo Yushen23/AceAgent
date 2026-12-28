@@ -2,6 +2,7 @@ import math
 import re
 
 from aceagent.agent.prompts import BATCH, PLAN
+from aceagent.agent.recognition import resolve
 from aceagent.agent.retrieval import RULE, References
 from aceagent.catalog import verify_methods
 from aceagent.contracts import ExperimentPlan
@@ -35,7 +36,16 @@ def propose(model, task, budget, extra="", disabled=(), *, references=None):
     from aceagent.extensions import ivp, mesh, registry
     from aceagent.research import exploration
 
-    kind, study = detect(task)
+    recognized = False
+    if (task.model_kind == "auto" or task.study == "auto") and getattr(
+        model, "supports_task_recognition", False
+    ):
+        recognized = resolve(model, task)
+    if not recognized:
+        kind, study = detect(task)
+        task._planning_calls = 1
+    else:
+        kind, study = task.model_kind, task.study
     r = registry(disabled)
     references = references or References()
     if study == "exploration":

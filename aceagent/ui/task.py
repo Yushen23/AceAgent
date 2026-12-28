@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QComboBox, QFormLayout, QHBoxLayout, QWidget
 
-from aceagent.core.capabilities import MODELS, TASKS, detect
+from aceagent.core.capabilities import MODELS, TASKS
 from aceagent.ui.tools import manage
 from aceagent.ui.widgets import browser, button, card, edit, label, panel, row, spin
 
@@ -68,8 +68,16 @@ def task_view(w):
 
         try:
             reg = installed(w.store.root)
-            task = w.task()
-            kind, study = detect(task)
+            axes = w.recognized_axes
+            if not axes:
+                if not w.eq.toPlainText().strip() or not w.goal.toPlainText().strip():
+                    w.detected.setText("等待输入 · 填写方程、已知条件和研究目标后自动识别")
+                    view.setHtml(card("自动识别", "填写研究问题后，模型会判断模型、任务和可用工具。"))
+                    return
+                w.detected.setText("等待模型识别 · 点击生成方案后由 LLM 判断")
+                view.setHtml(card("等待模型识别", "模型、任务和能力缺口将在规划请求中由 LLM 判断。"))
+                return
+            kind, study = axes
             w.detected.setText(f"已识别 · {MODELS[kind].label} · {TASKS[study][0]}")
             view.setHtml(
                 "".join(
@@ -92,7 +100,7 @@ def task_view(w):
                 w.detected.setText("等待输入 · 填写方程、已知条件和研究目标后自动识别")
                 view.setHtml(card("自动识别", "填写研究问题后，程序会检查模型、任务和可用工具。"))
             else:
-                w.detected.setText("无法识别 · " + str(exc)[:180])
+                w.detected.setText("等待模型判断 · " + str(exc)[:180])
                 view.setHtml(card("能力缺口", str(exc)))
 
     w.update_tools = update
