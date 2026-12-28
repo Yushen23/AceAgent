@@ -17,7 +17,7 @@ ROOT = (
     if getattr(sys, "frozen", False)
     else Path(__file__).resolve().parents[1]
 )
-REPLAYS = {"demo": "real", "study02": "study02", "mesh03": "mesh03", "explore04": "explore04"}
+REPLAYS = {"demo": "real", "study02": "study02", "mesh03": "mesh03"}
 
 
 class Store:

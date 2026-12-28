@@ -14,9 +14,8 @@ from aceagent.examples import EXAMPLES
 from aceagent.llm import Model
 from aceagent.research import exploration
 from aceagent.service import create, run
-from aceagent.store import ROOT, Store
+from aceagent.store import Store
 from aceagent.ui.app import Window
-from scripts.check_explore import check
 from tools.solvers import boundary as fd
 
 CASES = {t.model_kind: t for t in EXAMPLES.values() if t.study == "exploration"}
@@ -38,7 +37,6 @@ class Stub:
             method, metric = {
                 "ivp": ("DOP853", "terminal"),
                 "bvp_1d": ("banded", "midpoint"),
-                "inventory": ("inventory", "shortage"),
             }[ctx["spec"]["kind"]]
             return dict(
                 method=method,
@@ -72,17 +70,14 @@ def test_explore(tmp_path, kind):
     s = run(store, key, m)
     assert s["status"] == "模型评估完成", (s["note"], s["events"][-3:])
     assert s["study"] == "exploration" and s["model_kind"] == kind
-    assert len(s["observations"]) == (5 if kind == "inventory" else 15)
+    assert len(s["observations"]) == 15
     assert len(s["reviews"]) == 2
     assert m.contexts[-1]["previous_expectation"] == "下降"
     samples = s["reviews"][-1]["verification"]["rows"]
     assert len(samples) == 5
     for r in samples:
         k = r["parameter"]
-        if kind == "inventory":
-            if k == 3:
-                assert r["value"] == 29 and r["delta"] == -2
-        elif kind == "ivp":
+        if kind == "ivp":
             assert r["value"] == pytest.approx(1.6 * math.exp(-k), abs=1e-7)
         else:
             assert r["value"] == pytest.approx(4 / (math.pi**2 + k), abs=1e-4)
@@ -90,18 +85,12 @@ def test_explore(tmp_path, kind):
     assert "prediction" in (store.folder(key) / "trials.csv").read_text(encoding="utf-8-sig")
 
 
-def test_archive():
-    assert check(ROOT / "examples" / "explore04") == [-0.5, -7.0]
-
-
 @pytest.mark.parametrize(
     "kind, study, gap",
     [
-        ("inventory", "comparison", "轨迹"),
         ("ivp", "convergence", "网格"),
         ("bvp_1d", "comparison", "算法成本"),
         ("bvp_1d", "inversion", "损失函数"),
-        ("inventory", "multiobjective", "候选排序"),
         ("external", "exploration", "可信适配器"),
     ],
 )
@@ -114,7 +103,7 @@ def test_incompatible(kind, study, gap):
     "objective,equations,match",
     [
         ("参数反演", "y'=-k*y", "观测数据"),
-        ("多目标优化", "inventory", "可行性"),
+        ("多目标优化", "y'=-k*y", "可行性"),
         ("探索参数", "solver.py", "独立环境"),
     ],
 )
@@ -174,7 +163,7 @@ def test_wrong_grid_and_task(tmp_path):
 
 
 def test_premature_finish(tmp_path):
-    store, key, m = setup(tmp_path, CASES["inventory"])
+    store, key, m = setup(tmp_path, CASES["ivp"])
     ask = m.ask
 
     def force_finish(instruction, ctx):
@@ -184,7 +173,7 @@ def test_premature_finish(tmp_path):
     m.ask = force_finish
     s = run(store, key, m)
     assert s["status"] == "待复核" and "验收缺口" in s["feedback"][-1]
-    assert len(s["observations"]) == 3
+    assert len(s["observations"]) == 9
 
 
 @pytest.mark.parametrize("kind", CASES)
@@ -218,10 +207,9 @@ def test_desktop(tmp_path, qtbot, monkeypatch, kind):
     w.poll()
     assert w.state["status"] == "模型评估完成", w.notice.text()
     assert w.state["approval_changes"]["bounds"]["approved"] == [1, 8]
-    assert w.trace.count() == (5 if kind == "inventory" else 15)
+    assert w.trace.count() == 15
     assert "实测" in w.report.toPlainText()
-    w.replay("explore04")
-    assert w.table.item(4, 5).text() == "-7"
+    w.replay("mesh03")
 
 
 def test_randomized_mesh_equivalence():

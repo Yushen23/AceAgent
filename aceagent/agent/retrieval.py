@@ -20,8 +20,6 @@ RULE = (
 )
 # 按模型和任务选择，来源标识与实际核验模块一一对应。
 NOTES = {
-    ("inventory", "exploration"): ("balance", "aceagent/models/inventory.py#balance",
-        "先补货再满足需求，缺货不结转。检查逐日守恒和非负性。连续补货量的少数样本不能证明跳变或最优。"),
     ("ivp", "exploration"): ("trajectory", "aceagent/research/exploration.py#samples",
         "双参考用于检查候选轨迹。只有通过核验且有响应值的候选才是样本。"),
     ("bvp_1d", "exploration"): ("refine3", "aceagent/research/exploration.py#samples",

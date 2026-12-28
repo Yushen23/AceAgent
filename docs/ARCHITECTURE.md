@@ -36,7 +36,7 @@
 | 文档、版本和交接 | `.\venv\Scripts\python.exe -m scripts.check_handoff` |
 | 单一模块 | `.\venv\Scripts\python.exe -m pytest -q tests/test_exploration.py`，按改动换成对应测试 |
 | 调度、协议或跨模块功能 | `.\venv\Scripts\python.exe -m pytest -q`，含随机界面题和历史回归 |
-| 模型决策质量 | 使用获准的合成任务和测试额度运行 [真实模型脚本](../scripts/live_explore.py)，核对决策与数值证据。涉及外部请求和费用 |
-| 发布桌面版 | 独立目录[打包](../scripts/build.ps1)，检查 smoke test、[进程恢复](../scripts/worker_check.py)及[随机探索](../scripts/worker_explore.py)，保留原工作区 |
+| 模型决策质量 | 使用获准的微分方程合成任务和测试额度运行 [真实模型脚本](../scripts/live_context_probe.py)，核对决策与数值证据。涉及外部请求和费用 |
+| 发布桌面版 | 独立目录[打包](../scripts/build.ps1)，检查 smoke test、[进程恢复](../scripts/worker_check.py)及随机界面测试 |
 
 单元测试中的模型替身用于复现分支。模拟服务与旧档案不能证明当前在线模型的判断质量。

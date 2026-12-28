@@ -1,6 +1,0 @@
-﻿id,batch,k,method,role,N,rtol,refs,status,verdict,seconds,response,prediction,delta,error,estimate,order,residual,balance,file
-T001,1,1.0,inventory,candidate,,,,complete,pass,0.00020400001085363328,66.0,,,,,,,0.0,T001.npz
-T002,1,5.0,inventory,candidate,,,,complete,pass,0.00016659998800605536,19.0,,,,,,,0.0,T002.npz
-T003,1,9.0,inventory,candidate,,,,complete,pass,0.00017369998386129737,1.0,,,,,,,0.0,T003.npz
-T004,2,3.0,inventory,candidate,,,,complete,pass,0.0001677999971434474,42.0,42.5,-0.5,,,,,0.0,T004.npz
-T005,2,7.0,inventory,candidate,,,,complete,pass,0.00015430001076310873,3.0,10.0,-7.0,,,,,0.0,T005.npz

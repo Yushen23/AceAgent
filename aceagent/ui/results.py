@@ -97,11 +97,9 @@ def plot(w):
             if w.state.get("domain") == "exploration":
                 kind = w.state["model_kind"]
                 ax = w.figure.subplots()
-                for name, series in zip(
-                    {"inventory": ["Stock", "Shortage"], "ivp": ["State"], "bvp_1d": ["u(x)"]}[kind], y
-                ):
+                for name, series in zip({"ivp": ["State"], "bvp_1d": ["u(x)"]}[kind], y):
                     ax.plot(grid, series, label=name)
-                ax.set_xlabel({"ivp": "t", "inventory": "Day", "bvp_1d": "x"}[kind])
+                ax.set_xlabel({"ivp": "t", "bvp_1d": "x"}[kind])
                 ax.legend()
                 ax.grid(alpha=0.2)
                 w.canvas.draw_idle()

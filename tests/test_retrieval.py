@@ -11,15 +11,15 @@ from aceagent.agent.retrieval import (
 from aceagent.store import Store
 
 
-def state(ident, *, kind="inventory", conditions="demand=[2,10]"):
+def state(ident, *, kind="ivp", conditions="y(0)=1, t=[0,1], k=[1,9]"):
     return {
         "id": ident,
         "model_kind": kind,
         "study": "exploration",
-        "tools": ["inventory", "response"],
-        "task": {"conditions": conditions, "objective": "研究响应"},
+        "tools": ["DOP853", "trajectory"],
+        "task": {"equations": "y'=-k*y", "conditions": conditions, "objective": "探索 k 对终点值的影响"},
         "plan": {
-            "metric": "shortage",
+            "metric": "terminal",
             "bounds": [1, 9],
             "spec": {"parameter": "k", "limits": [1, 9]},
         },
@@ -63,9 +63,9 @@ def test_search_returns_source_and_condition_differences():
 def test_search_filters_model_and_study():
     entries = [
         summarize_state(state("20260101-000000-aaaaaa")),
-        summarize_state(state("20260101-000000-bbbbbb", kind="ivp")),
+        summarize_state(state("20260101-000000-bbbbbb", kind="bvp_1d")),
     ]
-    query = RetrievalQuery(model_kind="inventory", study="exploration", limit=3)
+    query = RetrievalQuery(model_kind="ivp", study="exploration", limit=3)
     assert [row["source"]["id"] for row in search(entries, query)] == [
         "20260101-000000-aaaaaa"
     ]
@@ -135,8 +135,8 @@ def test_references_explain_tool_pin_mismatch(tmp_path):
     store = Store(tmp_path)
     previous = state("20260101-000000-aaaaaa")
     current = state("20260102-000000-bbbbbb")
-    previous["tools"] = {"inventory": {"version": "old"}}
-    current["tools"] = {"inventory": {"version": "new"}}
+    previous["tools"] = {"trajectory": {"version": "old"}}
+    current["tools"] = {"trajectory": {"version": "new"}}
     store.save(previous)
     store.save(current)
 
@@ -146,7 +146,7 @@ def test_references_explain_tool_pin_mismatch(tmp_path):
 
         @staticmethod
         def pin(names):
-            return {"inventory": {"version": "new"}}
+            return {"trajectory": {"version": "new"}}
 
     refs = References(store, (previous["id"],))
     context = refs.context(current, Registry(), "复审")

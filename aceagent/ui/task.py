@@ -17,7 +17,7 @@ def task_view(w):
     layout.addWidget(w.detected)
     layout.addWidget(
         label(
-            "初值方程用 t，边值方程用 x。内置 Python 模型填 inventory。探索需一个参数范围，如 k=[1,9]。",
+            "初值方程用 t，边值方程用 x。探索需一个参数范围，如 k=[1,9]。",
             wrap=True,
         )
     )

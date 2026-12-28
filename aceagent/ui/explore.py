@@ -51,9 +51,7 @@ def populate(w, p):
     for key, field in w.study_fields.items():
         w.study_form.setRowVisible(
             field,
-            not (
-                (kind == "inventory" and key in {"grid", "target"}) or (key == "rtol" and kind != "ivp")
-            ),
+            not (key == "rtol" and kind != "ivp"),
         )
         if key in ("method", "metric"):
             field.clear()

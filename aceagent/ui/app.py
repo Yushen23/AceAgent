@@ -434,10 +434,6 @@ class Window(QMainWindow):
         self.key = key
         self.goto(2)
         self.poll()
-        if key == "explore04":
-            return self.notify(
-                "DeepSeek 实测 · 第 2 批追加 k=3、7。查看 T005 的预测与实测，再对照研究报告。"
-            )
         if key == "mesh03":
             return self.notify(
                 "DeepSeek 实测 · 三层估阶后模型选择加密至 128、256。研究报告中可查看网格收敛图。"
@@ -613,11 +609,6 @@ def launch(smoke=False):
         from aceagent.extensions import mesh, registry
 
         mesh.selfcheck(registry(), mesh.Plan.model_validate(w.state["plan"]))
-        w.replay("explore04")
-        assert w.trace.count() == 5 and "实测" in w.report.toPlainText()
-        from aceagent.research import exploration
-
-        exploration.selfcheck(registry(), exploration.Plan.model_validate(w.state["plan"]))
         # 打包后必须能加载 HTTP 后端。这里使用进程内同步模拟传输，避免
         # smoke test 依赖 Windows 环境的 socketpair 和事件循环实现。
         import httpx

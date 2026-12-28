@@ -36,12 +36,7 @@ class Boundary(Input):
         return self.problem.model_copy(update=dict(q=bind(self.problem.q), f=bind(self.problem.f)))
 
 
-class Inventory(Input):
-    kind: Literal["inventory"] = "inventory"
-    demand: list[float] = Field(min_length=2, max_length=365)
-
-
-Spec = Annotated[Initial | Boundary | Inventory, Field(discriminator="kind")]
+Spec = Annotated[Initial | Boundary, Field(discriminator="kind")]
 NUM = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
 
 
@@ -68,14 +63,6 @@ def read(task, kind):
         raise ValueError("参数名冲突或区间无效")
     args = dict(parameter=key, limits=(lo, hi))
     rest = (text[: m.start()] + text[m.end() :]).strip(",;；")
-    if kind == "inventory":
-        match = re.fullmatch(r"demand=\[([^\]]+)\]", rest)
-        if not match or lo < 0:
-            raise ValueError("库存需非负补货范围和需求序列，如 demand=[3,8,4], k=[1,9]")
-        demand = [float(v) for v in match[1].split(",")]
-        if not all(0 <= v <= 1e9 for v in demand):
-            raise ValueError("每日需求应为有限非负数，最多 1e9")
-        return Inventory(**args, demand=demand)
     if not re.search(rf"\b{key}\b", task.equations):
         raise ValueError("模型未使用该参数")
     if kind == "bvp_1d":

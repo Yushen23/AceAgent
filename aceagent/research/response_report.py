@@ -131,4 +131,4 @@ def quality(p):
         return f"{p.method} 使用 rtol={p.rtol:g}，对照 {'、'.join(p.references)}。在 {p.grid} 个时刻的最大尺度化偏差 ≤ {p.target:g}，双参考分歧 ≤ {p.target / 10:g}。参考解也有数值误差。"
     if p.spec.kind == "bvp_1d":
         return f"{p.method} 每点独立求解 {p.grid // 4}、{p.grid // 2}、{p.grid} 区间网格。观测阶 1.8 至 2.2，节点偏差估计 ≤ {p.target:g}。依赖光滑性与分辨率假设，不保证连续误差界。"
-    return "初始库存为零，每日先补货再满足需求，未满足的需求不结转，数量可为实数。逐日检查非负性、供需互斥及物料平衡。"
+    raise ValueError("不支持的微分方程模型")

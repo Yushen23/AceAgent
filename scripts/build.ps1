@@ -12,7 +12,6 @@ foreach($file in @('record.json','report.md','trials.csv')+(1..12 | ForEach-Obje
 }
 Copy-Item -LiteralPath 'examples\study02' -Destination (Join-Path $target 'examples\study02') -Recurse
 Copy-Item -LiteralPath 'examples\mesh03' -Destination (Join-Path $target 'examples\mesh03') -Recurse
-Copy-Item -LiteralPath 'examples\explore04' -Destination (Join-Path $target 'examples\explore04') -Recurse
 $env:QT_QPA_PLATFORM='offscreen'
 $p=Start-Process -FilePath (Join-Path $target 'AceAgent.exe') -ArgumentList '--smoke-test' -WindowStyle Hidden -Wait -PassThru
 if ($p.ExitCode -ne 0) {throw 'Smoke failed'}

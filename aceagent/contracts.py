@@ -10,7 +10,7 @@ class Data(BaseModel):
 
 
 class ResearchTask(Data):
-    model_kind: Literal["auto", "ivp", "bvp_1d", "inventory"] = "auto"
+    model_kind: Literal["auto", "ivp", "bvp_1d"] = "auto"
     study: Literal["auto", "comparison", "convergence", "exploration"] = "auto"
     equations: str = Field(min_length=1, max_length=3000)
     conditions: str = Field(max_length=2000)
@@ -23,7 +23,7 @@ class TaskRecognition(Data):
     """LLM 对研究任务的结构化识别结果。"""
 
     status: Literal["supported", "ambiguous", "unsupported"]
-    model_kind: Literal["ivp", "bvp_1d", "inventory", "unknown"]
+    model_kind: Literal["ivp", "bvp_1d", "unknown"]
     study: Literal["comparison", "convergence", "exploration", "unknown"]
     confidence: float = Field(ge=0, le=1)
     missing_information: list[str] = Field(default_factory=list, max_length=8)

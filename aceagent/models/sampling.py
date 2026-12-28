@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from aceagent.contracts import Trial
 from aceagent.core.capabilities import MODELS
 from aceagent.core.registry import Missing
-from aceagent.models import boundary, initial, inventory
+from aceagent.models import boundary, initial
 from tools.solvers import boundary as fd
 
 
@@ -18,9 +18,7 @@ def choices(reg, kind):
     if kind == "bvp_1d":
         boundary.catalog(reg, "")
         return boundary.methods(reg)
-    reg.require("balance")
-    reg.require("inventory")
-    return ["inventory"]
+    raise ValueError("不支持的微分方程模型")
 
 
 def references(methods, solver):
@@ -43,8 +41,6 @@ def pins(reg, p):
         keys += p.references + ["trajectory"]
     elif kind == "bvp_1d":
         keys += ["fd2", "refine3", "residual"]
-    else:
-        keys += ["balance"]
     return reg.pin(keys)
 
 
@@ -53,11 +49,6 @@ def selfcheck(reg, p):
         initial.selfcheck(reg, SimpleNamespace(methods=[p.method], references=p.references))
     elif p.spec.kind == "bvp_1d":
         boundary.selfcheck(reg, SimpleNamespace(methods=[p.method], problem=p.spec.at(p.bounds[0])))
-    else:
-        example = reg.require("inventory").run([4.0, 2.0], 3.0)
-        reg.require("balance").run([4.0, 2.0], 3.0, example)
-        if example.tolist() != [[0.0, 1.0], [1.0, 0.0]]:
-            raise Missing("库存自检失败")
 
 
 def validate_inputs(p):
@@ -97,7 +88,7 @@ def expand(p, k, number, start, revision, prediction):
         return [make(p.method, "reference", N=n) for n in (p.grid // 4, p.grid // 2)] + [
             make(p.method, N=p.grid)
         ]
-    return [make(p.method)]
+    raise ValueError("不支持的微分方程模型")
 
 
 def dependencies(t, history):
@@ -142,8 +133,6 @@ def validate_trial(rt, t):
 def run(rt, t, progress):
     p = rt.plan
     spec = p.spec
-    if spec.kind == "inventory":
-        return inventory.compute(rt, t)
     ctx = SimpleNamespace(
         registry=rt.registry,
         pins=rt.pins,

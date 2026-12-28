@@ -10,7 +10,7 @@ from aceagent.contracts import Data, Decision
 from aceagent.core import metrics
 from aceagent.core.capabilities import MODELS, detect, require
 from aceagent.core.metrics import LABELS
-from aceagent.models import inputs, inventory, sampling
+from aceagent.models import inputs, sampling
 from aceagent.runtime.policy import validate_evidence
 
 NAME = "exploration"
@@ -18,7 +18,6 @@ ACCEPTANCE = "两端均有效，达到约定不同参数点数，且至少两批
 
 
 def register(reg):
-    inventory.register(reg)
     metrics.register(reg)
 
 
@@ -70,7 +69,7 @@ class Review(Decision):
     batch: SampleBatch | None = None
 
 
-PLAN = """设计单参数探索，目标描述参数变化与单一指标响应。只选给定 method、metric 之一。用户目标不适用时只返回 {"question":"缺口"}。首批覆盖给定区间两端，可选内点，个数小于 minimum。minimum 为两批合计最少不同有效参数点数（3至60），不得超过 max_points。注意 grid 是初值采样数或边值最细网格区间数（8的倍数，建议256）；target 是数值质量门槛，并非响应值限制。库存模型忽略数值门槛。只返回 JSON，结构 {"method":"可用方法名","metric":"可用指标名","minimum":5,"target":0.0001,"grid":256,"first":{"points":[1,5,9],"purpose":"目的"},"strategy":"方案依据","supervision":"何时补证"}。不要重复问题字段。"""
+PLAN = """设计微分方程的单参数探索，目标描述参数变化与单一指标响应。只选给定 method、metric 之一。用户目标不适用时只返回 {"question":"缺口"}。首批覆盖给定区间两端，可选内点，个数小于 minimum。minimum 为两批合计最少不同有效参数点数（3至60），不得超过 max_points。grid 是初值采样数或边值最细网格区间数（8的倍数，建议256），target 是数值质量门槛。只返回 JSON，结构 {"method":"可用方法名","metric":"可用指标名","minimum":5,"target":0.0001,"grid":256,"first":{"points":[1,5,9],"purpose":"目的"},"strategy":"方案依据","supervision":"何时补证"}。不要重复问题字段。"""
 instruction = """按实测点及上轮预期进行参数探索复审。核对预测偏差，给出可推翻的局部假设，仅以verification判定覆盖，不能把参考计算当成样本。达标用 finish，否则从参数授权范围内选择未测点继续；不能补足时 stop；需要澄清时 ask。禁止修改已批方法和目标。每个点计费见 cost_per_point，保留一次复审。返回 JSON 如 {"assessment":{"summary":"观测与预期的差异","gaps":"尚未验证的范围","evidence":["T003"]},"action":"continue","reason":"为什么追加这些点","hypothesis":"关于响应的假设","expected":"预期趋势","batch":{"points":[2,4],"predictions":[1.2,0.9],"purpose":"验证假设"}}。仅continue时提供 batch，必须给每个新点按顺序提供有限数值预测；其他动作 batch 为 null。引用本批真实编号。"""
 
 

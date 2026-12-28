@@ -15,13 +15,6 @@ EXAMPLES = {
         conditions="u(0)=0, u(1)=0, k=[1,9]",
         objective="探索 k 对中点 u(0.5) 的影响。首批 1、5、9，再追加两个点，至少五个有效点。最细 256 个区间，估计门槛 1e-4。",
     ),
-    "探索 · Python 库存": ResearchTask(
-        model_kind="inventory",
-        study="exploration",
-        equations="inventory",
-        conditions="demand=[3,8,3,8,8,9,6,8], k=[1,9]",
-        objective="研究每天补货量 k 对累计缺货量的影响，首批 1、5、9，再追加两个点核对预测，共至少五个有效点。",
-    ),
     "边值 · 网格加密": ResearchTask(
         equations="-u'' + (1+2*x)*u = (3*pi)^2*sin(3*pi*x)+x*(1-x)",
         conditions="u(0)=0, u(1)=0",

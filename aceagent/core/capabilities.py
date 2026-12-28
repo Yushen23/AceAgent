@@ -19,21 +19,18 @@ MODELS = {
     "bvp_1d": ModelSpec(
         "一维线性边值", frozenset({"参数", "嵌套网格", "三层验证"}), ("midpoint", "peak_abs"), 3
     ),
-    "inventory": ModelSpec(
-        "Python 库存仿真", frozenset({"参数", "守恒检查"}), ("shortage", "ending_stock"), 1
-    ),
 }
 TASKS = {
     "comparison": ("算法比较", {"轨迹", "双参考", "算法成本"}),
     "convergence": ("网格收敛", {"嵌套网格", "三层验证"}),
     "exploration": ("参数探索", {"参数"}),
 }
-DEFAULTS = {"ivp": "comparison", "bvp_1d": "convergence", "inventory": "exploration"}
+DEFAULTS = {"ivp": "comparison", "bvp_1d": "convergence"}
 LEGACY = {"ivp": ("ivp", "comparison"), "bvp_1d": ("bvp_1d", "convergence")}
 GAPS = {
     "inversion": "参数反演需要观测数据、损失函数和独立验证。",
     "multiobjective": "多目标优化需要目标方向、可行性判定和候选排序工具。",
-    "external": "外部 Python 模型需要可信适配器、独立环境和异常恢复协议。仅支持内置库存仿真。",
+    "external": "外部 Python 模型需要可信适配器、独立环境和异常恢复协议。当前只支持内置微分方程模型。",
 }
 
 
@@ -52,14 +49,12 @@ def detect(task):
     text = task.equations.strip()
     if text.lower().endswith(".py"):
         raise ValueError(GAPS["external"])
-    if text.lower() in ("inventory", "库存仿真"):
-        kind = "inventory"
-    elif re.search(r"''|′′|″", text):
+    if re.search(r"''|′′|″", text):
         kind = "bvp_1d"
     elif re.search(r"/\s*dt|['′]", text):
         kind = "ivp"
     else:
-        raise ValueError("无法识别计算模型。请填写显式初值方程、一维边值方程或 inventory。")
+        raise ValueError("无法识别计算模型。请填写显式常微分方程初值或一维边值方程。")
     if task.model_kind != "auto" and task.model_kind != kind:
         raise ValueError("所选模型与输入不一致，请核对模型类型")
     study = task.study

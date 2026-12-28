@@ -28,7 +28,6 @@ def manage(w):
     for group, title in [
         ("ivp", "初值问题"),
         ("bvp_1d", "边值问题"),
-        ("inventory", "库存仿真"),
         ("metrics", "响应指标"),
     ]:
         fields.addWidget(label(title, "head"))

@@ -1,4 +1,4 @@
-"""受控 DeepSeek 预演，不写入用户工作区或保存凭据。"""
+"""受控 DeepSeek 微分方程预演，不写入用户工作区或保存凭据。"""
 
 import json
 import os
@@ -39,12 +39,12 @@ class RecordingModel:
 
 
 class OfflinePlanner:
-    """只用于生成已知合法的库存计划，不发网络请求。"""
+    """只用于生成已知合法的微分方程探索计划，不发网络请求。"""
 
     def ask(self, instruction, context):
         kind = context["spec"]["kind"]
-        methods = {"ivp": "DOP853", "bvp_1d": "banded", "inventory": "inventory"}
-        metrics = {"ivp": "terminal", "bvp_1d": "midpoint", "inventory": "shortage"}
+        methods = {"ivp": "DOP853", "bvp_1d": "banded"}
+        metrics = {"ivp": "terminal", "bvp_1d": "midpoint"}
         return {
             "method": methods[kind],
             "metric": metrics[kind],
@@ -79,7 +79,7 @@ def seed_history(store, task, plan):
         "plan": plan.model_dump(),
         "observations": [
             {"verdict": "pass"},
-            {"verdict": "failed", "trial": {"method": "inventory", "point": {"k": 5}}},
+            {"verdict": "failed", "trial": {"method": plan.method, "point": {"k": 5}}},
         ],
         "reviews": [
             {
@@ -106,9 +106,9 @@ def task_for(kind):
     return task.model_copy(update={"model_kind": "auto", "study": "auto"})
 
 
-def probe(key: str, calls: int = 5, kind: str = "inventory") -> dict:
+def probe(key: str, calls: int = 5, kind: str = "ivp") -> dict:
     task = task_for(kind)
-    budget = Budget(calls=calls, trials=5 if kind == "inventory" else 15, seconds=300)
+    budget = Budget(calls=calls, trials=15, seconds=300)
     model = RecordingModel(Model(key=key, thinking="high", json_mode=True))
     with TemporaryDirectory(prefix="aceagent-live-probe-") as folder:
         store = Store(Path(folder))
@@ -146,7 +146,7 @@ def probe(key: str, calls: int = 5, kind: str = "inventory") -> dict:
     }
 
 
-def review_probe(key: str, calls: int = 2, kind: str = "inventory") -> dict:
+def review_probe(key: str, calls: int = 2, kind: str = "ivp") -> dict:
     task = task_for(kind)
     plan = propose(OfflinePlanner(), task, Budget())
     budget = Budget(calls=max(3, calls + 1), trials=15, seconds=300)
@@ -186,10 +186,10 @@ if __name__ == "__main__":
     secret = os.environ.get("ACE_SESSION") or getpass("DeepSeek API key (hidden): ").strip()
     if len(sys.argv) > 1 and sys.argv[1] == "review":
         calls = int(sys.argv[2]) if len(sys.argv) > 2 else 2
-        kind = sys.argv[3] if len(sys.argv) > 3 else "inventory"
+        kind = sys.argv[3] if len(sys.argv) > 3 else "ivp"
         result = review_probe(secret, calls, kind)
     else:
         calls = int(sys.argv[1]) if len(sys.argv) > 1 else 5
-        kind = sys.argv[2] if len(sys.argv) > 2 else "inventory"
+        kind = sys.argv[2] if len(sys.argv) > 2 else "ivp"
         result = probe(secret, calls, kind)
     print(result)

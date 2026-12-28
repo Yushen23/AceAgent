@@ -5,11 +5,11 @@ from aceagent.core.capabilities import require
 
 PROMPT = """识别用户的科研计算任务，只返回一个 JSON 对象，不要规划实验，也不要输出代码。
 请从输入的模型、已知条件和研究目标中识别：
-- model_kind 只能是 ivp（常微分方程初值）、bvp_1d（一维线性边值）、inventory（内置库存仿真）或 unknown；
+- model_kind 只能是 ivp（常微分方程初值）、bvp_1d（一维线性边值）或 unknown；
 - study 只能是 comparison（算法比较）、convergence（网格收敛）、exploration（单参数探索）或 unknown；
 - status 为 supported、ambiguous 或 unsupported。只有模型和任务都明确且在下列能力范围内时才用 supported；
 - confidence 是 0 到 1 的判断置信度；缺少关键信息写入 missing_information；需要但当前没有的能力写入 requested_capabilities。
-当前可用组合只有 ivp/comparison、bvp_1d/convergence、ivp/exploration、bvp_1d/exploration、inventory/exploration。
+当前可用组合只有 ivp/comparison、bvp_1d/convergence、ivp/exploration、bvp_1d/exploration。
 参数反演、多目标优化、外部 Python 模型和其他未列出的任务应标为 unsupported，并说明缺口。
 不要因为用户用了别名就臆造方程或工具。"""
 
