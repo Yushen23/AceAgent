@@ -82,7 +82,9 @@ def grouped(tmp_path):
     model = Mock()
     p = plan()
     p.first.points = [{"k": 1}, {"k": 2}]
-    task = ResearchTask(equations="du/dt=v; v'=-k*u", conditions="", objective="比较")
+    task = ResearchTask(
+        model_kind="ivp", study="comparison", equations="du/dt=v; v'=-k*u", conditions="", objective="比较"
+    )
     return st, create(st, model, task, p, Budget()), model
 
 
@@ -192,7 +194,9 @@ def test_archive_v02():
 def test_impossible_coverage_budget(tmp_path):
     p = plan()
     p.coverage = Coverage(required_points=[{"k": 1}, {"k": 2}], min_methods=2)
-    task = ResearchTask(equations="du/dt=v; v'=-k*u", conditions="", objective="比较")
+    task = ResearchTask(
+        model_kind="ivp", study="comparison", equations="du/dt=v; v'=-k*u", conditions="", objective="比较"
+    )
     with pytest.raises(ValueError, match="至少需要 8"):
         create(Store(tmp_path), Mock(), task, p, Budget(trials=7))
 
@@ -227,6 +231,7 @@ def test_approval_changes_and_replay(tmp_path, qtbot, monkeypatch):
     w.cond.setPlainText("u(0)=1,v(0)=0,k=[1,4]")
     w.goal.setPlainText("比较算法")
     w.model = Model(key="dummy")
+    w.recognized_axes = ("ivp", "comparison")
     show_plan(w, plan())
     w.checks["min_methods"].setValue(3)
     w.validate()

@@ -32,20 +32,15 @@ def fixed_parameters(conditions, rhs):
 
 
 def propose(model, task, budget, extra="", disabled=(), *, references=None):
-    from aceagent.core.capabilities import detect
+    from aceagent.core.capabilities import task_axes
     from aceagent.extensions import ivp, mesh, registry
     from aceagent.research import exploration
 
-    recognized = False
-    if (task.model_kind == "auto" or task.study == "auto") and getattr(
-        model, "supports_task_recognition", False
-    ):
-        recognized = resolve(model, task)
-    if not recognized:
-        kind, study = detect(task)
-        task._planning_calls = 1
-    else:
-        kind, study = task.model_kind, task.study
+    if task.model_kind == "auto" or task.study == "auto":
+        if not getattr(model, "supports_task_recognition", False):
+            raise ValueError("自动任务必须使用支持结构化识别的 LLM")
+        resolve(model, task)
+    kind, study = task_axes(task)
     r = registry(disabled)
     references = references or References()
     if study == "exploration":

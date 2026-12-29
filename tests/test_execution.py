@@ -10,7 +10,9 @@ from tests.test_tools import plan
 def test_failure_prevents_comparison(tmp_path):
     st = Store(tmp_path)
     m = Mock()
-    task = ResearchTask(equations="du/dt=v; v'=-k*u", conditions="test", objective="比较")
+    task = ResearchTask(
+        model_kind="ivp", study="comparison", equations="du/dt=v; v'=-k*u", conditions="test", objective="比较"
+    )
     key = create(st, m, task, plan(), Budget(rhs=500, calls=3))
     out = run(st, key, m)
     assert out["observations"][0]["status"] == "cap"

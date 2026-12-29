@@ -8,7 +8,7 @@ from pydantic import Field, StrictInt, model_validator
 from aceagent.agent.retrieval import RULE, References
 from aceagent.contracts import Data, Decision
 from aceagent.core import metrics
-from aceagent.core.capabilities import MODELS, detect, require
+from aceagent.core.capabilities import MODELS, require, task_axes
 from aceagent.core.metrics import LABELS
 from aceagent.models import inputs, sampling
 from aceagent.runtime.policy import validate_evidence
@@ -82,7 +82,7 @@ def catalog_for(reg, kind):
 
 
 def propose(model, task, budget, extra, r, references=None):
-    kind, _ = detect(task)
+    kind, _ = task_axes(task)
     spec = inputs.read(task, kind)
     directory = catalog_for(r, kind)
     cost = MODELS[kind].cost
@@ -111,7 +111,7 @@ def propose(model, task, budget, extra, r, references=None):
 
 
 def preview(task, p, budget):
-    kind, study = detect(task)
+    kind, study = task_axes(task)
     if study != NAME or inputs.read(task, kind) != p.spec:
         raise ValueError("任务或条件变动，请重新规划")
     if p.minimum * MODELS[kind].cost > budget.trials:

@@ -21,6 +21,7 @@ TASK = EXAMPLES["边值 · 网格加密"]
 class Fake:
     endpoint = "https://example.invalid"
     name = "test"
+    supports_task_recognition = True
 
     def __init__(self):
         self.contexts = []
@@ -29,6 +30,8 @@ class Fake:
         pass
 
     def ask(self, msg, ctx):
+        if "识别用户的科研计算任务" in msg:
+            return dict(status="supported", model_kind="bvp_1d", study="convergence", confidence=1)
         if "observations" not in ctx:
             return dict(
                 methods=["banded", "sparse"],

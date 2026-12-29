@@ -8,7 +8,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
-from aceagent.core.capabilities import detect
+from aceagent.core.capabilities import task_axes
 
 SCHEMA = 1
 SCOPE = "仅供历史参考，不能计入当前实验验收或扩大授权"
@@ -264,6 +264,6 @@ class References:
         )
 
     def planning(self, task, registry, spec=None):
-        kind,study=detect(task)
+        kind,study=task_axes(task)
         state=dict(model_kind=kind,study=study,task=task.model_dump(),plan={"spec":spec or {}})
         return self.context(state,registry,"规划")

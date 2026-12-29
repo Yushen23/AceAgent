@@ -24,6 +24,7 @@ CASES = {t.model_kind: t for t in EXAMPLES.values() if t.study == "exploration"}
 class Stub:
     endpoint = "https://example.invalid"
     name = "test"
+    supports_task_recognition = True
 
     def __init__(self):
         self.contexts = []
@@ -33,6 +34,34 @@ class Stub:
 
     def ask(self, instruction, ctx):
         self.contexts.append(ctx)
+        if "识别用户的科研计算任务" in instruction:
+            task = ctx["task"]
+            if task["equations"].strip().lower().endswith(".py"):
+                return dict(
+                    status="unsupported",
+                    model_kind="unknown",
+                    study="unknown",
+                    confidence=1,
+                    requested_capabilities=["外部 Python 模型"],
+                )
+            if "参数反演" in task["objective"]:
+                return dict(
+                    status="unsupported",
+                    model_kind="ivp",
+                    study="unknown",
+                    confidence=1,
+                    requested_capabilities=["观测数据和参数反演"],
+                )
+            if "多目标优化" in task["objective"]:
+                return dict(
+                    status="unsupported",
+                    model_kind="ivp",
+                    study="unknown",
+                    confidence=1,
+                    requested_capabilities=["多目标优化"],
+                )
+            kind = "bvp_1d" if "''" in task["equations"] else "ivp"
+            return dict(status="supported", model_kind=kind, study="exploration", confidence=1)
         if "memory" not in ctx:
             method, metric = {
                 "ivp": ("DOP853", "terminal"),
@@ -112,9 +141,9 @@ def test_unavailable_before_request(objective, equations, match):
     task = CASES["ivp"].model_copy(
         update=dict(objective=objective, equations=equations, study="auto", model_kind="auto")
     )
-    with pytest.raises(ValueError, match=match):
+    with pytest.raises(ValueError, match="暂不支持"):
         propose(model, task, Budget())
-    assert not model.contexts
+    assert len(model.contexts) == 1
 
 
 def test_guardrails():

@@ -14,7 +14,12 @@ def test_interface(qapp, qtbot, tmp_path, monkeypatch):
     w.analyze.click()
     assert "配置" in w.notice.text()
     w.model = Model("https://example.invalid", "example", "test-only")
-    monkeypatch.setattr(Model, "ask", lambda *args: plan().model_dump(exclude={"rhs"}))
+    def ask(_self, prompt, _ctx):
+        if "识别用户的科研计算任务" in prompt:
+            return dict(status="supported", model_kind="ivp", study="comparison", confidence=1)
+        return plan().model_dump(exclude={"rhs"})
+
+    monkeypatch.setattr(Model, "ask", ask)
     w.eq.setPlainText("du/dt=v; v'=-k*u")
     w.cond.setPlainText("u(0)=1,v(0)=0,k=[1,4]")
     w.goal.setPlainText("试验")

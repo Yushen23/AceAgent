@@ -23,6 +23,8 @@ def test_slow_response(tmp_path, qtbot, monkeypatch, action):
     def ask(self, prompt, ctx):
         started.set()
         release.wait(6)
+        if "识别用户的科研计算任务" in prompt:
+            return dict(status="supported", model_kind="ivp", study="comparison", confidence=1)
         return case.plan.model_dump(exclude={"rhs"})
 
     monkeypatch.setattr(Model, "ask", ask)
@@ -55,7 +57,12 @@ def test_slow_response(tmp_path, qtbot, monkeypatch, action):
         if action == "cancel":
             result = case.plan.model_dump(exclude={"rhs"})
             result["strategy"] = "重试后新方案"
-            monkeypatch.setattr(Model, "ask", lambda *args: result)
+            def retry_ask(_self, prompt, _ctx):
+                if "识别用户的科研计算任务" in prompt:
+                    return dict(status="supported", model_kind="ivp", study="comparison", confidence=1)
+                return result
+
+            monkeypatch.setattr(Model, "ask", retry_ask)
             w.analyze.click()
             qtbot.waitUntil(lambda: w.job is None)
             assert w.draft.strategy == "重试后新方案"

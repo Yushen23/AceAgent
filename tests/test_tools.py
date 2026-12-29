@@ -62,7 +62,8 @@ def test_fixed_parameter_regression():
     answer = case.plan.model_dump(exclude={"bounds", "rhs"})
     answer["first"]["points"] = [{}]
     model = SimpleNamespace(ask=lambda prompt, ctx: answer)
-    p = propose(model, case.task, Budget())
+    task = case.task.model_copy(update={"model_kind": "ivp", "study": "comparison"})
+    p = propose(model, task, Budget())
     assert p.bounds == {"k": (0.83, 0.83)} and p.first.points == [{"k": 0.83}]
     assert sample(p, p.first.model_copy(update={"points": []})) == [{"k": 0.83}]
     assert fixed_parameters("固定 k=-2.1e-2，z=3 固定", p.rhs) == {"k": -0.021}
@@ -70,12 +71,12 @@ def test_fixed_parameter_regression():
         fixed_parameters("k=0.83 固定，固定 k=1", p.rhs)
     answer["bounds"] = {"k": [0, 1]}
     with pytest.raises(ValueError, match="冲突"):
-        propose(model, case.task, Budget())
+        propose(model, task, Budget())
     answer["bounds"] = {}
     answer["first"]["points"] = [{"k": 1}]
     with pytest.raises(ValueError, match="超出范围"):
-        propose(model, case.task, Budget())
-    case.task.conditions = "d(0)=0.25,t=[0,5.2]"
+        propose(model, task, Budget())
+    task.conditions = "d(0)=0.25,t=[0,5.2]"
     answer["first"]["points"] = [{}]
     with pytest.raises(ValueError, match="k 未声明"):
-        propose(model, case.task, Budget())
+        propose(model, task, Budget())

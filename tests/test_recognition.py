@@ -59,9 +59,19 @@ def test_non_supported_recognition_stops_before_planning(status):
     assert len(model.calls) == 1
 
 
-def test_legacy_plan_response_is_left_to_compatibility_path():
+def test_legacy_plan_response_is_rejected_for_auto_task():
     model = Recognizer({"method": "DOP853", "metric": "terminal"})
-    assert resolve(model, task()) is False
+    with pytest.raises(ValueError, match="结构化任务识别"):
+        resolve(model, task())
+
+
+def test_planner_does_not_fallback_to_offline_task_parser():
+    from aceagent.agent.planner import propose
+    from aceagent.contracts import Budget
+
+    model = Recognizer({"method": "DOP853", "metric": "terminal"})
+    with pytest.raises(ValueError, match="结构化任务识别"):
+        propose(model, task(), Budget())
 
 
 def test_extra_model_fields_do_not_break_recognition():

@@ -35,6 +35,8 @@ def test_random_submit(case, qapp, qtbot, tmp_path, monkeypatch):
     w.goal.setPlainText(case.task.objective)
 
     def ask(self, prompt, ctx):
+        if "识别用户的科研计算任务" in prompt:
+            return dict(status="supported", model_kind="ivp", study="comparison", confidence=1)
         if "memory" not in ctx:
             assert ctx["rhs"] == case.plan.rhs
             assert ctx["fixed_parameters"] == case.plan.first.points[0]
@@ -97,6 +99,7 @@ def test_launch_failure_then_resume(qapp, qtbot, tmp_path, monkeypatch):
     w.eq.setPlainText(case.task.equations)
     w.cond.setPlainText(case.task.conditions)
     w.goal.setPlainText(case.task.objective)
+    w.recognized_axes = ("ivp", "comparison")
     w.planning = 1
     show_plan(w, case.plan)
     starts = []

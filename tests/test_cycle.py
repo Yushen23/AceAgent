@@ -53,7 +53,9 @@ class Mock:
 def init(tmp_path, **budget):
     store = Store(tmp_path)
     m = Mock()
-    task = ResearchTask(equations="du/dt=v; v'=-k*u", conditions="", objective="比较")
+    task = ResearchTask(
+        model_kind="ivp", study="comparison", equations="du/dt=v; v'=-k*u", conditions="", objective="比较"
+    )
     k = create(store, m, task, plan(), Budget(**budget))
     return store, k, m
 
@@ -126,7 +128,9 @@ def test_optional_review_text_accepts_null():
 def test_reference_ids_persist_for_resume(tmp_path):
     store = Store(tmp_path)
     model = Mock()
-    task = ResearchTask(equations="du/dt=v; v'=-k*u", conditions="", objective="比较")
+    task = ResearchTask(
+        model_kind="ivp", study="comparison", equations="du/dt=v; v'=-k*u", conditions="", objective="比较"
+    )
     refs = References(store, ("20250101-000000-aaaaaa",))
     key = create(store, model, task, plan(), Budget(), references=refs)
     assert store.read(key)["reference_ids"] == ["20250101-000000-aaaaaa"]

@@ -8,7 +8,7 @@ import scipy
 from aceagent import __version__
 from aceagent.agent.agent import Agent
 from aceagent.contracts import ResearchTask
-from aceagent.core.capabilities import axes, detect
+from aceagent.core.capabilities import axes, task_axes
 from aceagent.extensions import domain, for_plan, installed
 from aceagent.runtime.recovery import reconcile
 from aceagent.store import lease
@@ -36,7 +36,7 @@ def create(store, model, task, plan, budget, calls=1, proposed=None, *, referenc
         raise ValueError("请保留复审模型调用额度")
     d = for_plan(plan)
     kind, study = axes(plan)
-    if detect(task) != (kind, study):
+    if task_axes(task) != (kind, study):
         raise ValueError("研究任务与计算模型不匹配")
     if study == "exploration" and calls + 2 > budget.calls:
         raise ValueError("参数探索需要保留两次复审额度")
@@ -111,7 +111,7 @@ def run(store, key, model, answer="", callback=None, recovery="", *, reference_i
         plan = ext.Plan.model_validate(s["plan"])
         if s["format"] == 4:
             task = ResearchTask.model_validate(s["task"])
-            if axes(plan) != (s["model_kind"], s["study"]) or detect(task) != axes(plan):
+            if task_axes(task) != axes(plan) or axes(plan) != (s["model_kind"], s["study"]):
                 raise ValueError("任务、模型与已确认方案不一致")
             if s["study"] == "exploration":
                 from aceagent.models.inputs import read

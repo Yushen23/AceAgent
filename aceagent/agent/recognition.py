@@ -15,29 +15,15 @@ PROMPT = """识别用户的科研计算任务，只返回一个 JSON 对象，�
 
 
 def resolve(model, task: ResearchTask) -> bool:
-    """识别并写回 task。返回 False 表示模型走兼容旧规划响应。"""
+    """识别并写回 task。自动任务必须得到结构化识别结果。"""
 
     context = {"task": task.model_dump()}
-    # 兼容旧版本地规划夹具，同时给真实模型提供可核对的解析输入。
-    try:
-        from aceagent.agent.planner import fixed_parameters
-        from aceagent.core.capabilities import detect
-        from aceagent.models import inputs
-        from tools.models.ode import equations
-
-        kind, _ = detect(task)
-        if kind == "ivp":
-            rhs = equations(task.equations)
-            context.update(rhs=rhs, fixed_parameters=fixed_parameters(task.conditions, rhs))
-        context["spec"] = inputs.read(task, kind).model_dump()
-    except (ValueError, TypeError, KeyError):
-        pass
     answer = model.ask(PROMPT, context)
     raw = answer.get("recognition") if isinstance(answer, dict) else None
     if raw is None and isinstance(answer, dict) and {"status", "model_kind", "study"} <= answer.keys():
         raw = answer
     if raw is None:
-        return False
+        raise ValueError("模型未返回结构化任务识别结果")
     fields = TaskRecognition.model_fields
     result = TaskRecognition.model_validate({k: v for k, v in raw.items() if k in fields})
     if result.status != "supported":
